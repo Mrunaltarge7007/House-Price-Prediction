@@ -1,0 +1,68 @@
+{
+  "best_model": "GradientBoosting",
+  "results": {
+    "LinearRegression": {
+      "r2": 0.6529242642153172,
+      "mae": 970043.4039201644,
+      "rmse": 1324506.9600914407
+    },
+    "RandomForest": {
+      "r2": 0.6189506967053695,
+      "mae": 1013878.8809134425,
+      "rmse": 1387818.601557547
+    },
+    "GradientBoosting": {
+      "r2": 0.6661626751947487,
+      "mae": 966749.026230895,
+      "rmse": 1299001.2352130208
+    }
+  },
+  "numeric_features": [
+    "area",
+    "bedrooms",
+    "bathrooms",
+    "stories",
+    "parking"
+  ],
+  "binary_features": [
+    "mainroad",
+    "guestroom",
+    "basement",
+    "hotwaterheating",
+    "airconditioning",
+    "prefarea"
+  ],
+  "categorical_features": [
+    "furnishingstatus"
+  ],
+  "categorical_options": {
+    "furnishingstatus": [
+      "furnished",
+      "semi-furnished",
+      "unfurnished"
+    ]
+  },
+  "feature_ranges": {
+    "area": {
+      "min": 1650.0,
+      "max": 16200.0
+    },
+    "bedrooms": {
+      "min": 1.0,
+      "max": 6.0
+    },
+    "bathrooms": {
+      "min": 1.0,
+      "max": 4.0
+    },
+    "stories": {
+      "min": 1.0,
+      "max": 4.0
+    },
+    "parking": {
+      "min": 0.0,
+      "max": 3.0
+    }
+  },
+  "target": "price"
+}

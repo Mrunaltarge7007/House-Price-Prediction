@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Housing Valuation — Estimator</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+<div class="blueprint-grid"></div>
+
+<header class="site-header">
+  <div class="header-inner">
+    <div class="brand">
+      <span class="brand-mark">⌂</span>
+      <div class="brand-text">
+        <span class="brand-title">HOUSING VALUATION</span>
+        <span class="brand-sub">DRAFT No. 546 — PARCEL ESTIMATOR</span>
+      </div>
+    </div>
+    <div class="model-chip">
+      MODEL <strong>{{ best_model | upper }}</strong>
+      <span class="dot"></span>
+      R&sup2; {{ "%.3f"|format(results[best_model]['r2']) }}
+    </div>
+  </div>
+</header>
+
+<main class="layout">
+
+  <section class="form-panel">
+    <div class="panel-label">01 — SPECIFICATIONS</div>
+    <form method="POST" action="/predict" class="spec-form">
+
+      <div class="field-row">
+        <label for="area">Plot area <span class="unit">sq ft</span></label>
+        <input type="number" id="area" name="area" min="0" step="1" required
+               value="{{ form_values.area if form_values else 3000 }}">
+      </div>
+
+      <div class="field-grid">
+        <div class="field-row">
+          <label for="bedrooms">Bedrooms</label>
+          <input type="number" id="bedrooms" name="bedrooms" min="0" step="1" required
+                 value="{{ form_values.bedrooms if form_values else 3 }}">
+        </div>
+        <div class="field-row">
+          <label for="bathrooms">Bathrooms</label>
+          <input type="number" id="bathrooms" name="bathrooms" min="0" step="1" required
+                 value="{{ form_values.bathrooms if form_values else 2 }}">
+        </div>
+        <div class="field-row">
+          <label for="stories">Stories</label>
+          <input type="number" id="stories" name="stories" min="0" step="1" required
+                 value="{{ form_values.stories if form_values else 2 }}">
+        </div>
+        <div class="field-row">
+          <label for="parking">Parking bays</label>
+          <input type="number" id="parking" name="parking" min="0" step="1" required
+                 value="{{ form_values.parking if form_values else 1 }}">
+        </div>
+      </div>
+
+      <div class="panel-label spaced">02 — SITE FEATURES</div>
+      <div class="toggle-grid">
+        {% for feat in binary_features %}
+        <label class="toggle">
+          <input type="checkbox" name="{{ feat }}"
+            {% if form_values and form_values.get(feat) in ['yes','on','1',1] %}checked{% endif %}
+            {% if not form_values and feat in ['mainroad','airconditioning'] %}checked{% endif %}>
+          <span class="toggle-box"></span>
+          <span class="toggle-text">{{ feat.replace('hotwaterheating','hot water heating').replace('prefarea','preferred area') }}</span>
+        </label>
+        {% endfor %}
+      </div>
+
+      <div class="panel-label spaced">03 — FINISH</div>
+      <div class="field-row">
+        <label for="furnishingstatus">Furnishing status</label>
+        <select id="furnishingstatus" name="furnishingstatus">
+          {% for opt in furnishing_options %}
+          <option value="{{ opt }}" {% if form_values and form_values.furnishingstatus == opt %}selected{% endif %}>{{ opt.replace('-', ' ') | title }}</option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <button type="submit" class="submit-btn">Estimate Value →</button>
+      {% if error %}<div class="error-msg">Could not estimate: {{ error }}</div>{% endif %}
+    </form>
+  </section>
+
+  <section class="result-panel">
+    <div class="panel-label">04 — VALUATION STAMP</div>
+    <div class="stamp-frame {% if prediction %}stamp-active{% endif %}">
+      {% if prediction %}
+        <div class="stamp-amount">₹{{ "{:,.0f}".format(prediction) }}</div>
+        <div class="stamp-caption">ESTIMATED MARKET VALUE</div>
+        <div class="stamp-seal">APPROVED · {{ best_model | upper }}</div>
+      {% else %}
+        <div class="stamp-placeholder">
+          <div class="stamp-placeholder-icon">⌂</div>
+          <div>Fill in the specifications and submit<br>to generate a valuation stamp.</div>
+        </div>
+      {% endif %}
+    </div>
+
+    <div class="panel-label spaced">MODEL LEDGER</div>
+    <table class="ledger">
+      <thead>
+        <tr><th>Model</th><th>R&sup2;</th><th>MAE</th><th>RMSE</th></tr>
+      </thead>
+      <tbody>
+        {% for name, m in results.items() %}
+        <tr class="{{ 'best-row' if name == best_model else '' }}">
+          <td>{{ name }}</td>
+          <td>{{ "%.3f"|format(m.r2) }}</td>
+          <td>₹{{ "{:,.0f}".format(m.mae) }}</td>
+          <td>₹{{ "{:,.0f}".format(m.rmse) }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </section>
+
+</main>
+
+<footer class="site-footer">
+  Trained on 545 recorded parcels · Housing.csv · Built with scikit-learn + Flask
+</footer>
+
+</body>
+</html>
